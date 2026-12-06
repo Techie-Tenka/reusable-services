@@ -6,19 +6,19 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use axum::Json;
 use axum::body::Body;
 use axum::extract::{Extension, Path as AxumUrlParams, Query};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::Response;
-use axum::Json;
 use futures_util::StreamExt;
 use hmac::{Hmac, KeyInit, Mac};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;
+use surrealdb::Surreal;
 use surrealdb::engine::remote::ws::Client;
 use surrealdb::types::{RecordId, RecordIdKey, SurrealValue};
-use surrealdb::Surreal;
 use tokio::fs::File;
 use tokio::io::AsyncWriteExt;
 use uuid::Uuid;
@@ -700,12 +700,12 @@ pub async fn upload_part(
     .await
     .map_err(ApiError::db)?;
 
-    tracing::debug!(
-        upload_id = %q.upload_id,
-        part_number = q.part_number,
-        bytes = total,
-        "part received"
-    );
+    // tracing::debug!(
+    //     upload_id = %q.upload_id,
+    //     part_number = q.part_number,
+    //     bytes = total,
+    //     "part received"
+    // );
 
     Response::builder()
         .status(StatusCode::OK)
