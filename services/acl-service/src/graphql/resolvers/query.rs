@@ -162,7 +162,7 @@ impl Query {
     async fn fetch_single_user(
         &self,
         ctx: &Context<'_>,
-        user_id: String,
+        user_id: Option<String>,
     ) -> Result<GraphQLApiResponse<User>> {
         let db = ctx.data::<Extension<Arc<Surreal<Client>>>>().map_err(|e| {
             tracing::error!("Error extracting Surreal Client: {:?}", e);
@@ -173,31 +173,39 @@ impl Query {
             Ok(authenticated) => {
                 let authenticated_ref = &authenticated;
 
-                let authorization_constraint = AuthorizationConstraint {
-                    permissions: vec!["read:user".into()],
-                };
-
-                let authorized =
-                    confirm_authorization(db, &authenticated, &authorization_constraint).await?;
-                let is_owner = authenticated_ref.sub.to_owned() == user_id;
-
-                if !authorized && !is_owner {
-                    return Err(
-                        ExtendedError::new("Forbidden", StatusCode::FORBIDDEN.as_str()).build(),
-                    );
-                }
+                let is_owner = Some(authenticated_ref.sub.to_owned()) == user_id;
 
                 let mut user_query = db
                     .query(
-                        "
+                        r#"
                         LET $user = type::record('user', $user_id);
-                        (SELECT * FROM ONLY $user LIMIT 1);
 
-                        LET $auth_user = type::record('user', $auth_sub);
-                        (SELECT * FROM ONLY $user WHERE (->assigned->(role WHERE created_by = $auth_user) OR ->assigned->role->is_under->(organization WHERE created_by = $auth_user) OR ->assigned->role->is_under->(department WHERE created_by = $auth_user) OR @.{..}(->assigned->role->is_under->department)->is_under->(organization WHERE created_by = $auth_user) OR @.{..}(->assigned->role->is_under->department)->is_under->(department WHERE created_by = $auth_user)));
-                        "
+                        (SELECT * OMIT password, user_name, status FROM ONLY user WHERE id = $user OR oauth_user_id = $user_id LIMIT 1);
+
+                        LET $auth_user = (
+                            SELECT *
+                            FROM ONLY user
+                            WHERE
+                                id = type::record('user', $auth_sub)
+                                OR oauth_user_id = $auth_sub
+                            LIMIT 1
+                        );
+                        (
+                            SELECT *
+                            FROM ONLY $user
+                            WHERE
+                                (
+                                    ->assigned->(role WHERE created_by = $auth_user)
+                                    OR ->assigned->role->is_under->(organization WHERE created_by = $auth_user)
+                                    OR ->assigned->role->is_under->(department WHERE created_by = $auth_user)
+                                    OR @.{..} (->assigned->role->is_under->department)->is_under->(organization WHERE created_by = $auth_user)
+                                    OR @.{..} (->assigned->role->is_under->department)->is_under->(department WHERE created_by = $auth_user)
+                                )
+                        );
+                        RETURN $auth_user;
+                        "#
                     )
-                    .bind(("user_id", user_id))
+                    .bind(("user_id", user_id.as_ref().cloned()))
                     .bind(("auth_sub", authenticated_ref.sub.to_owned()))
                     .await.map_err(|e| {
                     tracing::error!("Error fetching user: {}", e);
@@ -205,7 +213,16 @@ impl Query {
                         .build()
                 })?;
 
-                let user: Option<User> = if is_owner {
+                let user: Option<User> = if is_owner || user_id.is_none() {
+                    user_query.take(4).map_err(|e| {
+                        tracing::error!("User deserialization error: {}", e);
+                        ExtendedError::new(
+                            "Server Error",
+                            StatusCode::INTERNAL_SERVER_ERROR.as_str(),
+                        )
+                        .build()
+                    })?
+                } else if !is_owner && user_id.is_some() {
                     user_query.take(1).map_err(|e| {
                         tracing::error!("User deserialization error: {}", e);
                         ExtendedError::new(
@@ -248,6 +265,14 @@ impl Query {
                 }
             }
             Err(_e) => {
+                if user_id.is_none() {
+                    return Err(ExtendedError::new(
+                        "Bad Request",
+                        StatusCode::BAD_REQUEST.as_str(),
+                    )
+                    .build());
+                }
+
                 let mut user_query = db
                     .query(
                         "

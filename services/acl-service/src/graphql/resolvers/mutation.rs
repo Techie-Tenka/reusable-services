@@ -844,11 +844,7 @@ impl Mutation {
         let mut create_organization_query = db
             .query(
                 "
-                BEGIN TRANSACTION;
-                LET $organization = (SELECT * FROM ONLY (CREATE organization CONTENT $organization_input) LIMIT 1);
-
-                RETURN $organization;
-                COMMIT TRANSACTION;
+                (CREATE ONLY organization CONTENT $organization_input RETURN AFTER)
                 ",
             )
             .bind(("organization_input", organization_input))
@@ -863,7 +859,7 @@ impl Mutation {
             })?;
 
         let organization_response: Option<Organization> =
-            create_organization_query.take(2).map_err(|e| {
+            create_organization_query.take(0).map_err(|e| {
                 tracing::error!("Failed to create organization: {}", e);
                 ExtendedError::new(
                     "Failed to create organization",

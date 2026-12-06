@@ -1,13 +1,13 @@
 use std::{env, sync::Arc};
 
 use axum::{
-    extract::Query,
-    http::{header::COOKIE as AXUM_COOKIE, HeaderValue},
-    response::{IntoResponse, Redirect},
     Extension, Json,
+    extract::Query,
+    http::{HeaderValue, header::COOKIE as AXUM_COOKIE},
+    response::{IntoResponse, Redirect},
 };
 use axum_cookie::prelude::*;
-use base64::{engine::general_purpose, Engine as _engine};
+use base64::{Engine as _engine, engine::general_purpose};
 use hyper::{HeaderMap, StatusCode};
 use jwt_simple::prelude::Duration;
 use lib::utils::{
@@ -16,9 +16,9 @@ use lib::utils::{
 };
 use oauth2::{AuthorizationCode, PkceCodeVerifier, TokenResponse};
 use oauth2_reqwest::ReqwestClient;
-use rsa::{pkcs8::DecodePrivateKey, Pkcs1v15Encrypt, RsaPrivateKey};
+use rsa::{Pkcs1v15Encrypt, RsaPrivateKey, pkcs8::DecodePrivateKey};
 use serde::{Deserialize, Serialize};
-use surrealdb::{engine::remote::ws::Client, types::RecordIdKey, Surreal};
+use surrealdb::{Surreal, engine::remote::ws::Client, types::RecordIdKey};
 use tokio::fs;
 
 use crate::{
@@ -26,9 +26,9 @@ use crate::{
         AccountStatus, AuthDetails, GithubUserProfile, GoogleUserInfo, OAuthUser, User,
     },
     utils::auth::{
-        create_oauth_user_if_not_exists, decode_token_string, decrypt_native_state,
-        encrypt_for_native, fetch_user_roles, initiate_auth_code_grant_flow, sign_jwt,
-        verify_oauth_token, OAuthClientName,
+        OAuthClientName, create_oauth_user_if_not_exists, decode_token_string,
+        decrypt_native_state, encrypt_for_native, fetch_user_roles, initiate_auth_code_grant_flow,
+        sign_jwt, verify_oauth_token,
     },
 };
 
@@ -318,6 +318,9 @@ pub async fn exchange_code_for_token(
         cookie.add(
             CookieBuilder::new("t", refresh_token.secret().to_owned())
                 .path("/")
+                .secure(true)
+                .same_site(SameSite::Strict)
+                .http_only(true)
                 .build(),
         );
     }
@@ -334,6 +337,9 @@ pub async fn exchange_code_for_token(
     cookie.add(
         CookieBuilder::new("oauth_user_roles_jwt", oauth_user_roles_jwt)
             .path("/")
+            .secure(true)
+            .same_site(SameSite::Strict)
+            .http_only(true)
             .build(),
     );
 
