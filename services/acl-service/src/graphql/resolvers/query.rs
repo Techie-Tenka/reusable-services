@@ -2,10 +2,7 @@ use std::sync::Arc;
 
 use async_graphql::{Context, Object, Result};
 use axum::Extension;
-use hyper::{
-    HeaderMap, StatusCode,
-    header::{AUTHORIZATION, COOKIE},
-};
+use hyper::StatusCode;
 use lib::utils::{
     api_responses::synthesize_graphql_response,
     custom_error::ExtendedError,
