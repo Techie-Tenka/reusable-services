@@ -20,19 +20,19 @@ use surrealdb::types::{RecordIdKey, SurrealValue};
 use tokio::fs;
 
 use async_graphql::{Context, Enum};
-use base64::{engine::general_purpose, Engine as _engine};
+use base64::{Engine as _engine, engine::general_purpose};
 use hyper::{
-    header::{COOKIE, SET_COOKIE},
     Method,
+    header::{COOKIE, SET_COOKIE},
 };
 use oauth2::{
-    basic::{BasicClient, BasicErrorResponseType, BasicTokenType},
     EndpointNotSet, EndpointSet,
+    basic::{BasicClient, BasicErrorResponseType, BasicTokenType},
 };
-use reqwest::{header::HeaderMap as ReqWestHeaderMap, Client as ReqWestClient};
+use reqwest::{Client as ReqWestClient, header::HeaderMap as ReqWestHeaderMap};
 use rsa::{
-    pkcs8::{DecodePrivateKey, DecodePublicKey},
     Pkcs1v15Encrypt, RsaPrivateKey, RsaPublicKey,
+    pkcs8::{DecodePrivateKey, DecodePublicKey},
 };
 
 use oauth2::{
@@ -754,8 +754,6 @@ where
                     let sub_ref = &sub;
                     let current_roles = refresh_claims.custom.roles;
 
-                    tracing::debug!("current_roles: {:?}", current_roles);
-
                     let user: Option<User> = db
                         .as_client()
                         .select(("user", sub_ref.clone()))
@@ -1202,7 +1200,10 @@ pub async fn create_oauth_user_if_not_exists<T: Clone + AsSurrealClient>(
                     None => {
                         let Some(email) = github_user.email.as_ref() else {
                             tracing::error!("No primary email found");
-                            return Err(Error::new(ErrorKind::Other, "No primary email found on your GitHub account. Please go to GitHub Settings → Emails and set a primary email, then try again."));
+                            return Err(Error::new(
+                                ErrorKind::Other,
+                                "No primary email found on your GitHub account. Please go to GitHub Settings → Emails and set a primary email, then try again.",
+                            ));
                         };
 
                         let mut name_parts =

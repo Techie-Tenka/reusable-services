@@ -173,8 +173,8 @@ DEFINE FIELD updated_at ON TABLE resource TYPE datetime
 
 -- A schema-full organization table
 DEFINE TABLE organization SCHEMAFULL TYPE NORMAL;
-DEFINE FIELD org_name ON TABLE organization TYPE string VALUE string::uppercase($value)
-    ASSERT string::matches($value, "^[A-Za-z0-9_]+$");
+DEFINE FIELD OVERWRITE org_name ON TABLE organization TYPE string VALUE string::uppercase($value)
+    ASSERT string::matches($value, "^[A-Za-z0-9_ ]+$");
 DEFINE INDEX orgNameIndex ON TABLE organization COLUMNS org_name, created_by UNIQUE;
 DEFINE FIELD OVERWRITE created_by ON TABLE organization TYPE record<user>;
 DEFINE FIELD created_at ON TABLE organization TYPE datetime
@@ -184,8 +184,8 @@ DEFINE FIELD updated_at ON TABLE organization TYPE datetime
 
 -- A schema-full department table
 DEFINE TABLE department SCHEMAFULL TYPE NORMAL;
-DEFINE FIELD dep_name ON TABLE department TYPE string VALUE string::uppercase($value)
-    ASSERT string::matches($value, "^[A-Za-z0-9_]+$");
+DEFINE FIELD OVERWRITE dep_name ON TABLE department TYPE string VALUE string::uppercase($value)
+    ASSERT string::matches($value, "^[A-Za-z0-9_ ]+$");
 DEFINE INDEX depNameIndex ON TABLE department COLUMNS dep_name, created_by UNIQUE;
 DEFINE FIELD OVERWRITE created_by ON TABLE department TYPE record<user>;
 DEFINE FIELD created_at ON TABLE department TYPE datetime
