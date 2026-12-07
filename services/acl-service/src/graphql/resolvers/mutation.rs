@@ -502,14 +502,14 @@ impl Mutation {
                             ClientPlatform::Web => {
                                 ctx.insert_http_header(
                                     SET_COOKIE,
-                                    "oauth_client=; SameSite=Strict; Secure; HttpOnly; Path=/"
+                                    "oauth_client=; SameSite=Lax; Secure; HttpOnly; Path=/"
                                         .to_string(),
                                 );
 
                                 ctx.append_http_header(
                                     SET_COOKIE,
                                     format!(
-                                        "t={}; Max-Age={}; SameSite=Strict; Secure; HttpOnly; Path=/",
+                                        "t={}; Max-Age={}; SameSite=Lax; Secure; HttpOnly; Path=/",
                                         encoded_encrypted_token,
                                         refresh_token_expiry_duration.as_secs(),
                                     ),
@@ -1081,7 +1081,7 @@ impl Mutation {
                                     ctx.append_http_header(
                                         SET_COOKIE,
                                         format!(
-                                            "t={}; Max-Age={}; SameSite=Strict; Secure; HttpOnly; Path=/",
+                                            "t={}; Max-Age={}; SameSite=Lax; Secure; HttpOnly; Path=/",
                                             refresh_token_str,
                                             refresh_token_expiry_duration.as_secs(),
                                         ),
@@ -1092,7 +1092,7 @@ impl Mutation {
                                                         ctx.append_http_header(
                                                             SET_COOKIE,
                                                             format!(
-                                                                "t={}; Max-Age={}; SameSite=Strict; Secure; HttpOnly; Path=/",
+                                                                "t={}; Max-Age={}; SameSite=Lax; Secure; HttpOnly; Path=/",
                                                                 refresh_token_str,
                                                                 refresh_token_expiry_duration.as_secs(),
                                                             ),
@@ -1139,7 +1139,7 @@ impl Mutation {
                                     ctx.append_http_header(
                                         SET_COOKIE,
                                         format!(
-                                            "oauth_user_roles_jwt={}; Max-Age={}; SameSite=Strict; Secure; HttpOnly; Path=/",
+                                            "oauth_user_roles_jwt={}; Max-Age={}; SameSite=Lax; Secure; HttpOnly; Path=/",
                                             refresh_token_str,
                                             refresh_token_expiry_duration.as_secs(),
                                         ),
