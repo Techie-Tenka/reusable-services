@@ -668,7 +668,7 @@ pub async fn find_file_in_container(
         .key
         .clone()
         .unwrap_or_else(|| container.bucket.clone());
-    tracing::debug!("parent: {:?}, name: {}", parent, name);
+    // tracing::debug!("parent: {:?}, name: {}", parent, name);
 
     let file: Option<UploadedFile> = db
         .query(
