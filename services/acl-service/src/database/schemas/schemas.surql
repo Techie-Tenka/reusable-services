@@ -226,6 +226,7 @@ DEFINE FIELD created_at ON TABLE api_key TYPE datetime
 
 -- Function to check if user has a role, if not, assign a default role using edge relationship
 DEFINE FUNCTION OVERWRITE fn::assign_default_role($user_id: record) {
+-- This initially was returning NONE(if no values) but probably due to the v3 upgrade it returns an array
     LET $results = (
         SELECT ->assigned AS roles
         FROM ONLY $user_id
