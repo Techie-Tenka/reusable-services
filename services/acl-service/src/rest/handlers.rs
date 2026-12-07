@@ -319,7 +319,7 @@ pub async fn exchange_code_for_token(
             CookieBuilder::new("t", refresh_token.secret().to_owned())
                 .path("/")
                 .secure(true)
-                .same_site(SameSite::Strict)
+                .same_site(SameSite::Lax)
                 .http_only(true)
                 .build(),
         );
@@ -338,7 +338,7 @@ pub async fn exchange_code_for_token(
         CookieBuilder::new("oauth_user_roles_jwt", oauth_user_roles_jwt)
             .path("/")
             .secure(true)
-            .same_site(SameSite::Strict)
+            .same_site(SameSite::Lax)
             .http_only(true)
             .build(),
     );
