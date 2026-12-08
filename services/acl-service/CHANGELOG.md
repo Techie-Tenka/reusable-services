@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.5](https://github.com/Techie-Tenka/reusable-services/compare/v0.3.4...v0.3.5) - 2026-12-08
+
+### Fixed
+
+- user authentication for guests and improve cookie handling ([#267](https://github.com/Techie-Tenka/reusable-services/pull/267))
+
 ## [0.3.4](https://github.com/Techie-Tenka/reusable-services/compare/v0.3.3...v0.3.4) - 2026-12-07
 
 ### Fixed
