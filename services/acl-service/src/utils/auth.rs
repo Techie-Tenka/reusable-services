@@ -491,7 +491,10 @@ where
                 tracing::error!("Token role claims are empty");
                 return Err(Error::new(ErrorKind::InvalidData, "Unauthorized!"));
             }
-            let current_role = claims.custom.roles[0].clone();
+            let current_role = claims.custom.roles.get(0).cloned().ok_or_else(|| {
+                tracing::error!("No current role found!");
+                Error::new(ErrorKind::PermissionDenied, "Not Authorized!")
+            })?;
 
             let current_role_permissions =
                 fetch_current_role_permissions(db, sub_ref, &current_role).await?;
@@ -536,7 +539,10 @@ where
     })?;
 
     let oauth_client_name = OAuthClientName::from_str(oauth_client);
-    let current_role = claims.custom.roles[0].clone();
+    let current_role = claims.custom.roles.get(0).cloned().ok_or_else(|| {
+        tracing::error!("No current role found!");
+        Error::new(ErrorKind::PermissionDenied, "Not Authorized!")
+    })?;
 
     match oauth_client_name {
         OAuthClientName::Google => {
@@ -549,7 +555,7 @@ where
                     Ok(AuthStatus {
                         is_auth: true,
                         sub: user_id_ref.to_owned(),
-                        current_role: claims.custom.roles[0].clone(),
+                        current_role: current_role.clone(),
                         new_access_token: None,
                         current_role_permissions,
                     })
